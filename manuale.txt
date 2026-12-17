@@ -44,6 +44,13 @@ filtra: scrivendo wifi restano i comandi del Wi-Fi, scrivendo porta restano
 quelli delle porte. Invio sceglie, Escape esce. Il menu è quello di GBUtils,
 lo stesso di tutti i programmi del parco software.
 
+Il menu è in ordine d'uso: nell'elenco del punto interrogativo e nelle
+lettere suggerite dal prompt i comandi che usate più spesso vengono per
+primi, e a parità l'ordine è alfabetico. L'ordine segue le abitudini
+recenti: un comando lasciato da parte scende un poco a ogni scelta degli
+altri. elenco ed esci non contano. L'ordine sta in iliadbox_menu.json,
+accanto al programma: cancellandolo riparte da capo.
+
 Tre comandi aiutano a orientarsi:
 elenco stampa tutti i comandi raggruppati per area;
 aree fa scegliere prima l'area e poi il comando;

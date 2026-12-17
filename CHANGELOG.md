@@ -1,5 +1,11 @@
 # Cronologia di Iliadbox
 
+## 1.1.0, 17 dicembre 2026
+
+- Il menu principale e' in ordine d'uso, issue 2: nell'elenco del punto interrogativo e nelle lettere suggerite dal prompt i comandi usati piu' spesso vengono per primi, e a parita' l'ordine e' alfabetico. Con cinquantotto comandi e venti per pagina, quelli che si usano finiscono nella prima pagina. L'ordine segue le abitudini recenti, perche' a ogni scelta i conti degli altri comandi calano un poco. elenco ed esci non contano e stanno sotto i comandi usati; il comando elenco resta per area, come prima.
+- I conti stanno in un file nuovo, `iliadbox_menu.json`, accanto al programma, e non in `config.json`: quello contiene il token, e riscriverlo a ogni scelta rischierebbe di dover rifare l'associazione con la box. Se lo si cancella, l'ordine riparte da capo.
+- Serve GBUtils con menu alla 5.4.0. Scelte di Gabriele del 17 dicembre 2026.
+
 ## 1.0.0, 16 settembre 2026
 
 Pubblicata su GitHub il 17 settembre 2026 come release `v1.0.0`, con il solo archivio `iliadbox.zip` in allegato.

@@ -19,6 +19,7 @@ from GBUtils import crea_archivio_release
 
 FUORI = [
     "config.json",
+    "iliadbox_menu.json",
     "iliadbox-*.txt",
 ]
 

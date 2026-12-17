@@ -1,5 +1,5 @@
 # Iliadbox, il programma principale: avvio, accesso alla box e ciclo dei comandi.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalità auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalità auto).
 # Nato come "Iliad BryBox" nel dicembre 2025 dentro la cartella Stuff, diventato
 # progetto a se' stante il 16/09/2026 con la prima release pubblica.
 
@@ -16,6 +16,7 @@ script o un collegamento sul desktop.
 """
 
 import contextlib
+import json
 import sys
 
 from GBUtils import menu
@@ -26,7 +27,48 @@ from comandi import COMANDI, dizionario_menu, esegui
 from configurazione import Configurazione
 from contesto import Contesto
 from formati import dire, errore, titolo
+from percorsi import percorso_dati
 from versione import AUTORI, DATA, NOME, REPOSITORY, VERSIONE
+
+# L'ordine d'uso del menu principale, dalla 1.1.0 (issue 2, GBUtils#76): i
+# contatori stanno in un file a parte e non in config.json, che contiene il
+# token e si riscrive senza file temporaneo: salvarlo a ogni scelta
+# rischierebbe di dover rifare l'associazione con la box.
+FILE_FREQUENZE = "iliadbox_menu.json"
+# esci ed elenco non contano: si usano a ogni sessione senza essere lavoro, e
+# senza punteggio stanno sotto i comandi usati (Gabriele, 17 dicembre 2026).
+VOCI_SENZA_CONTEGGIO = ("elenco", "esci")
+
+
+def leggi_frequenze(percorso):
+    """I contatori del menu principale. Un file che manca o non si legge vale
+    come vuoto: l'ordine d'uso riparte da capo, e il resto non se ne accorge."""
+    try:
+        with open(percorso, encoding="utf-8") as file_entrata:
+            dati = json.load(file_entrata)
+    except (OSError, UnicodeDecodeError, ValueError):
+        return {}
+    contatori = dati.get("principale") if isinstance(dati, dict) else None
+    return dict(contatori) if isinstance(contatori, dict) else {}
+
+
+def salva_frequenze(percorso, contatori):
+    """Scrive i contatori. Un errore non ferma il programma: i contatori
+    restano in memoria e si riprova alla scelta dopo."""
+    with contextlib.suppress(OSError), open(percorso, "w", encoding="utf-8") as file_uscita:
+        json.dump({"principale": contatori}, file_uscita, indent=4, ensure_ascii=False)
+
+
+def scegli_comando(voci, contatori):
+    """Il comando del menu principale, in ordine d'uso: menu aggiorna da se'
+    i contatori a ogni scelta. Le voci di VOCI_SENZA_CONTEGGIO non contano: i
+    contatori tornano come prima, e la scelta non fa invecchiare le altre."""
+    prima = dict(contatori)
+    scelta = menu(voci, p="iliadbox> ", ntf="nessun comando corrisponde", show=False, keyslist=True, pager=20, ordered=contatori)
+    if scelta in VOCI_SENZA_CONTEGGIO:
+        contatori.clear()
+        contatori.update(prima)
+    return scelta
 
 
 def intestazione():
@@ -119,9 +161,12 @@ def benvenuto(ctx):
 def ciclo(ctx):
     """Il menu principale: resta li' finche' non si esce."""
     voci = dizionario_menu()
+    percorso = percorso_dati(FILE_FREQUENZE)
+    contatori = leggi_frequenze(percorso)
     while not ctx.uscita:
+        prima = dict(contatori)
         try:
-            scelta = menu(voci, p="iliadbox> ", ntf="nessun comando corrisponde", show=False, keyslist=True, pager=20)
+            scelta = scegli_comando(voci, contatori)
         except KeyboardInterrupt:
             dire("")
             return
@@ -129,6 +174,10 @@ def ciclo(ctx):
             return
         if scelta is None:
             return
+        # Prima di eseguire, cosi' un Control C dentro il comando non perde
+        # la scelta.
+        if contatori != prima:
+            salva_frequenze(percorso, contatori)
         try:
             esegui(ctx, scelta)
         except KeyboardInterrupt:
